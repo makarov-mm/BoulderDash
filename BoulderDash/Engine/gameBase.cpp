@@ -89,8 +89,10 @@ namespace Engine
 			throw std::runtime_error("Cannot initialize OpenGL");
 
 		using SwapInterval = BOOL(WINAPI*)(int);
-		if (const auto swapInterval = reinterpret_cast<SwapInterval>(reinterpret_cast<void (*)()>(wglGetProcAddress("wglSwapIntervalEXT"))))
-			vsync = swapInterval(1) != FALSE;
+		const PROC proc = wglGetProcAddress("wglSwapIntervalEXT");
+		const auto address = reinterpret_cast<INT_PTR>(proc);
+		if (address < -1 || address > 3)
+			vsync = reinterpret_cast<SwapInterval>(reinterpret_cast<void (*)()>(proc))(1) != FALSE;
 
 		glEnable(GL_TEXTURE_2D);
 		glEnable(GL_BLEND);
